@@ -52,9 +52,12 @@ Que el sistema detecte señales de riesgo antes de que el cliente se valla, toma
 Esto permitiría actuar a tiempo, priorizando a los clientes en mayor riesgo, mejorar el servicio  y reducir la perdida de clientes.
 
 ## **Limitaciones**
-1.-El tiempo limite para la entrega lo cual se limita a solo unas funciones
-2.-Horarios de compañeros la disnpnibilidad de cada integrante dificulta la coordinación.
+1.-El tiempo limite para la entrega lo cual se limita a solo unas funciones.
+
+2.-Horarios de compañeros la disponibilidad de cada integrante dificulta la coordinación.
+
 3.-Los pocos datos son ficticios nos permite mostrar el funcionamiento pero no se valida con claridad la precisión.
+
 4.-Se realiza con una IA limitada gratuita ya que tiene restricciones de uso y capacidad que puede limitar las prubas o funcionamiento correctamente (El limite para la version usada es de 200 millones de tokens gratuitos).
 
 ## **Bitácora de IA**
