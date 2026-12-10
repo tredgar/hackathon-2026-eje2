@@ -10,7 +10,7 @@
 El sistema muestra la información precargada sin posibilidad de agregar nuevos clientes, en ella se muestra varias secciones como:
 
  **Resumen General** 
- 
+
 Encontraras la información de los clientes, contratos a vencer y las alertas prioritarias
 Para revisar el detalle del cliente basta con dar click sobre su tarjeta para mostrar la tarjeta de su información.
 
@@ -49,5 +49,5 @@ Que el sistema detecte señales de riesgo antes de que el cliente se valla, toma
 4.-Se realiza con una IA limitada gratuita ya que tiene restricciones de uso y capacidad que puede limitar las prubas o funcionamiento correctamente
 
 ## **Bitácora de IA**
-Ver Bitacora aqui
+[Ver Bitacora](BITACORA.md)
 
