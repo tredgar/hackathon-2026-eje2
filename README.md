@@ -41,7 +41,7 @@ Podemos arrastrar iniciar desde el Boton de iniciar o arrastrando la tarea a la 
 
 ## **Prueba Demo**
 
-1.Ingresar a la plataforma mediante el siguiente enlace: 
+1.Ingresar a la plataforma mediante el siguiente enlace: https://hackathon-2026-eje2-vercel.vercel.app/
 
 ## **Impacto esperado**
 Que el sistema detecte señales de riesgo antes de que el cliente se valla, tomando en cuenta las métricas como 
