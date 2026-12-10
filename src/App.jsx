@@ -1,122 +1,135 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useEffect, useMemo, useState } from "react";
+import Navbar from "./components/Navbar";
+import ClientDrawer from "./components/ClientDrawer";
+import ResumenView from "./pages/ResumenView";
+import ClientesView from "./pages/ClientesView";
+import SeguimientoView from "./pages/SeguimientoView";
+import { evaluarRiesgo } from "./utils/riskEngine";
+import {
+  actualizarEstadoSeguimiento,
+  obtenerClientes,
+  registrarQueja,
+} from "./services/clientesService";
 
-function App() {
-  const [count, setCount] = useState(0)
+export default function App() {
+  const [clientesRaw, setClientesRaw] = useState([]);
+  const [cargando, setCargando] = useState(true);
+  const [vista, setVista] = useState("resumen");
+  const [clienteActivoId, setClienteActivoId] = useState(null);
+  const [filtros, setFiltros] = useState({
+    q: "",
+    risk: "all",
+    rec: "all",
+    sort: "risk",
+  });
+
+  useEffect(() => {
+    obtenerClientes().then((data) => {
+      setClientesRaw(data);
+      setCargando(false);
+    });
+  }, []);
+
+  const clientes = useMemo(() => {
+    return clientesRaw.map((c) => {
+      const localEval = evaluarRiesgo(c);
+      const evalFinal =
+        c.puntajeServidor != null && c.nivelRiesgoServidor != null
+          ? {
+            ...localEval,
+            tot: c.puntajeServidor,
+            lvl: c.nivelRiesgoServidor,
+          }
+          : localEval;
+      return { ...c, eval: evalFinal };
+    });
+  }, [clientesRaw]);
+
+  const clienteActivo = useMemo(
+    () => clientes.find((c) => c.id === clienteActivoId) || null,
+    [clientes, clienteActivoId]
+  );
+
+  const handleAplicarKpi = (filtro) => {
+    if (filtro.go) {
+      setVista(filtro.go);
+      return;
+    }
+    setFiltros({
+      q: "",
+      risk: filtro.risk || "all",
+      rec: filtro.rec || "all",
+      sort: "risk",
+    });
+    setVista("clientes");
+  };
+
+  const handleCambiarEstado = async (clienteId, nuevoEstado) => {
+    setClientesRaw((prev) =>
+      prev.map((c) => (c.id === clienteId ? { ...c, estado: nuevoEstado } : c))
+    );
+    await actualizarEstadoSeguimiento(clienteId, nuevoEstado);
+  };
+
+  const handleAgregarQueja = async (clienteId, descripcion) => {
+    setClientesRaw((prev) =>
+      prev.map((c) =>
+        c.id === clienteId
+          ? {
+            ...c,
+            ago: 0,
+            estado: c.estado || "pendiente",
+            qs: [[descripcion, 0], ...c.qs],
+          }
+          : c
+      )
+    );
+    await registrarQueja(clienteId, descripcion);
+  };
 
   return (
     <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+      <Navbar vista={vista} onCambiarVista={setVista} />
 
-      <div className="ticks"></div>
+      <main>
+        {cargando ? (
+          <p className="note">Cargando radar de clientes…</p>
+        ) : (
+          <>
+            {vista === "resumen" && (
+              <ResumenView
+                clientes={clientes}
+                onAbrirCliente={setClienteActivoId}
+                onAplicarKpi={handleAplicarKpi}
+              />
+            )}
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+            {vista === "clientes" && (
+              <ClientesView
+                clientes={clientes}
+                filtros={filtros}
+                onChangeFiltros={setFiltros}
+                onAbrirCliente={setClienteActivoId}
+              />
+            )}
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
+            {vista === "seguimiento" && (
+              <SeguimientoView
+                clientes={clientes}
+                onAbrirCliente={setClienteActivoId}
+                onCambiarEstado={handleCambiarEstado}
+              />
+            )}
+          </>
+        )}
+      </main>
+
+      <ClientDrawer
+        cliente={clienteActivo}
+        onCerrar={() => setClienteActivoId(null)}
+        onAgregarQueja={handleAgregarQueja}
+        onCambiarEstado={handleCambiarEstado}
+      />
     </>
-  )
+  );
 }
-
-export default App
