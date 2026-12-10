@@ -25,4 +25,5 @@ dist-ssr
 
 
 .env
-*.localsupabase/.temp/
+*.local
+supabase/.temp/

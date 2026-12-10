@@ -3,7 +3,8 @@
 //
 // Contrato (lo llama src/services/iaService.js):
 //   POST { clienteId, accion, diasAccion, senal, destinatario? }
-//   200  { fuente: "ia" | "sin_ia", busqueda: "vectorial" | "reglas", mensaje, resumen, casos, casosCitados, motivo? }
+//   200  { fuente: "ia" | "sin_ia", busqueda: "vectorial" | "reglas", mensaje, resumen, casos, casosCitados,
+//          opinionAccion?, recomendacionesGenerales?, motivo? }
 //
 // Secretos (supabase secrets set ...): ANTHROPIC_API_KEY, VOYAGE_API_KEY, LLM_MODEL (opcional).
 // SUPABASE_URL lo inyecta Supabase. CLAVE_PUBLICA (opcional) = llave sb_publishable_ del proyecto.
@@ -25,7 +26,35 @@ const DESTINATARIOS = ["cliente", "operacion", "direccion"];
 
 const MODELO_IA = Deno.env.get("LLM_MODEL") ?? "claude-sonnet-5-5";
 
-const SISTEMA = `Eres un asistente de retención de clientes de una empresa de transporte. Usa solo el EXPEDIENTE.
+// Contexto del negocio: las recomendaciones (sobre todo las no probadas) deben servir a una empresa
+// como Traxión: logística y transporte en México, con varias líneas de servicio.
+const CONTEXTO_EMPRESA = `CONTEXTO DE LA EMPRESA
+Trabajas para una empresa mexicana de logística y transporte como Traxión. Sus líneas de servicio son:
+- Transporte de carga: caja seca, refrigerada (cadena de frío), plataformas y carga dedicada.
+- Transporte de personal: autobuses y camionetas para llevar trabajadores a plantas, minas y obras, y transporte escolar.
+- Logística: almacenes, cross-docking, distribución y última milla.
+Sus clientes son empresas (B2B) con contratos de servicio que se renuevan.
+Las palancas que la empresa sí controla son: asignación de operadores y unidades, rutas y horarios,
+monitoreo GPS y telemetría, mantenimiento de la flota y de los equipos de frío, capacitación y trato de los operadores,
+protocolos de entrega y evidencia (fotos, firmas, bitácoras), revisiones de servicio con el cliente
+y la atención del ejecutivo de cuenta junto con el área de operaciones.`;
+
+const REGLAS_NO_PROBADAS = `REGLAS PARA "recomendaciones_generales" (ideas no probadas)
+- Deben ser prácticas reales de una empresa de logística y transporte como la descrita, adaptadas al "sector" del cliente y a su señal principal.
+- Cada una empieza con el área responsable entre corchetes: [Operaciones], [Ejecutivo de cuenta], [Mantenimiento], [Monitoreo] o [Calidad].
+- Deben poder hacerse con las palancas de la empresa dentro del "plazo_dias". Una sola oración cada una, concreta y verificable.
+- No propongas descuentos, bonificaciones, servicios gratis ni compensaciones económicas: eso lo decide Dirección.
+- No prometas fechas, metas en números ni tecnología o certificaciones que no se mencionen en el expediente.
+- No culpes al cliente ni a sus empleados.
+- No repitas la acción recomendada ni sus pasos: aporta algo distinto.`;
+
+const SISTEMA = `Eres un asistente de retención de clientes. Usa solo el EXPEDIENTE.
+
+${CONTEXTO_EMPRESA}
+
+${REGLAS_NO_PROBADAS}
+
+REGLAS GENERALES
 - No inventes cifras, causas, nombres, fechas, compromisos ni descuentos.
 - No calcules ni cambies el puntaje de riesgo.
 - La acción a proponer ya viene decidida en "accion_recomendada": no la cambies.
@@ -36,20 +65,40 @@ const SISTEMA = `Eres un asistente de retención de clientes de una empresa de t
 - Si el destinatario es "cliente": háblale de usted, usa [nombre] como marcador para el nombre del cliente, no menciones el puntaje ni la palabra riesgo, reconoce el problema sin excusas y propone un siguiente paso dentro del plazo.
 - Si el destinatario es interno ("operacion" o "direccion"): di primero qué tan urgente es y luego por qué.
 - "resumen" es una o dos frases para el ejecutivo de cuenta explicando por qué se sugiere este mensaje.
+- "opinion_accion" evalúa la "accion_recomendada" (decidida por reglas) contra los casos_parecidos:
+  - veredicto "confirmar": la acción funcionó en casos parecidos, o no hay evidencia en contra.
+  - veredicto "ajustar": en casos parecidos esa acción falló y OTRA acción de "acciones_catalogo" sí funcionó; pon esa en "accion_alterna" (copiada exacta del catálogo). Si no, "accion_alterna" es "ninguna".
+  - veredicto "sin_evidencia": ningún caso parecido trata esa acción.
+  - "motivo": una frase. "pasos": 2 o 3 pasos concretos para ejecutar bien la acción, aprendidos de lo que funcionó o falló en los casos.
+- "recomendaciones_generales": SOLO si ningún caso parecido tiene resultado "funciono" (o no hay casos), da 2 o 3 buenas prácticas de logística y transporte para este problema, siguiendo las REGLAS PARA "recomendaciones_generales". Son ideas no probadas en nuestros casos: no digas que funcionaron. Si algún caso parecido funcionó, deja la lista vacía.
 - No escribas cifras que no estén en el expediente.`;
 
 const ESQUEMA = {
   type: "object",
   additionalProperties: false,
-  required: ["estado", "resumen", "mensaje", "casos_citados", "datos_faltantes"],
+  required: ["estado", "resumen", "mensaje", "casos_citados", "datos_faltantes", "opinion_accion", "recomendaciones_generales"],
   properties: {
     estado: { type: "string", enum: ["ok", "informacion_insuficiente"] },
     resumen: { type: "string" },
     mensaje: { type: "string" },
     casos_citados: { type: "array", items: { type: "string" } },
     datos_faltantes: { type: "array", items: { type: "string" } },
+    opinion_accion: {
+      type: "object",
+      additionalProperties: false,
+      required: ["veredicto", "motivo", "accion_alterna", "pasos"],
+      properties: {
+        veredicto: { type: "string", enum: ["confirmar", "ajustar", "sin_evidencia"] },
+        motivo: { type: "string" },
+        accion_alterna: { type: "string", enum: [...CATALOGO, "ninguna"] },
+        pasos: { type: "array", items: { type: "string" } },
+      },
+    },
+    recomendaciones_generales: { type: "array", items: { type: "string" } },
   },
 };
+
+type Opinion = { veredicto: "confirmar" | "ajustar" | "sin_evidencia"; motivo: string; accion_alterna: string; pasos: string[] };
 
 type Caso = {
   codigo: string;
@@ -180,6 +229,7 @@ Deno.serve(async (req) => {
       senal_principal: ETIQUETAS[senal] ?? null,
       quejas_abiertas: quejas,
       accion_recomendada: accion,
+      acciones_catalogo: CATALOGO,
       plazo_dias: diasAccion,
       casos_parecidos: casosParaMostrar.map(({ codigo, accion, resultado, renovo, relato }) => ({
         codigo, accion, resultado, renovo, relato: limpiarTexto(relato),
@@ -220,7 +270,10 @@ Deno.serve(async (req) => {
       return sinIA("La IA no pudo completar la respuesta.");
     }
     const texto = respuesta.content.find((b) => b.type === "text")?.text ?? "";
-    let salida: { estado: string; resumen: string; mensaje: string; casos_citados: string[]; datos_faltantes: string[] };
+    let salida: {
+      estado: string; resumen: string; mensaje: string; casos_citados: string[]; datos_faltantes: string[];
+      opinion_accion: Opinion; recomendaciones_generales: string[];
+    };
     try {
       salida = JSON.parse(texto);
     } catch {
@@ -232,7 +285,30 @@ Deno.serve(async (req) => {
     if (salida.estado !== "ok") return sinIA(`Información insuficiente: ${salida.datos_faltantes.join(", ")}`);
     if (!salida.mensaje || salida.mensaje.length > 2000) return sinIA("La respuesta de la IA no pasó la validación.");
     if (salida.casos_citados.some((c) => !codigos.has(c))) return sinIA("La IA citó un caso inexistente.");
-    const inventadas = cifrasInventadas(`${salida.mensaje} ${salida.resumen}`, expediente);
+    // Opinión sobre la acción: la alternativa solo vale si un caso parecido la respalda (funcionó con esa acción).
+    const opinion = salida.opinion_accion;
+    const respaldada = casosParaMostrar.some((c) => c.accion === opinion.accion_alterna && c.resultado === "funciono");
+    if (opinion.veredicto === "ajustar" && (opinion.accion_alterna === accion || !respaldada)) {
+      opinion.veredicto = "confirmar";
+      opinion.accion_alterna = "ninguna";
+    }
+    if (opinion.veredicto !== "ajustar") opinion.accion_alterna = "ninguna";
+    opinion.pasos = opinion.pasos.slice(0, 3);
+
+    // Recomendaciones generales (no probadas): solo cuando ningún caso parecido funcionó.
+    const huboExito = casosParaMostrar.some((c) => c.resultado === "funciono");
+    // Filtro de reglas: área responsable al inicio y nada de dinero ni regalos (eso lo decide Dirección).
+    const AREA = /^\[(Operaciones|Ejecutivo de cuenta|Mantenimiento|Monitoreo|Calidad)\]\s*\S/;
+    const PROHIBIDO = /descuento|bonificaci|gratis|sin costo|compensaci|reembols|rebaja|nota de cr[eé]dito/i;
+    const generales = huboExito
+      ? []
+      : salida.recomendaciones_generales
+        .map((g) => g.trim())
+        .filter((g) => AREA.test(g) && !PROHIBIDO.test(g) && g.length <= 300)
+        .slice(0, 3);
+
+    const todoElTexto = [salida.mensaje, salida.resumen, opinion.motivo, ...opinion.pasos, ...generales].join(" ");
+    const inventadas = cifrasInventadas(todoElTexto, expediente);
     if (inventadas.length) return sinIA(`La IA usó cifras que no están en el expediente: ${inventadas.join(", ")}`);
 
     return responder(200, {
@@ -243,6 +319,13 @@ Deno.serve(async (req) => {
       resumen: salida.resumen,
       casos: casosParaMostrar,
       casosCitados: salida.casos_citados,
+      opinionAccion: {
+        veredicto: opinion.veredicto,
+        motivo: opinion.motivo,
+        accionAlterna: opinion.accion_alterna === "ninguna" ? null : opinion.accion_alterna,
+        pasos: opinion.pasos,
+      },
+      recomendacionesGenerales: generales,
     });
   } catch (e) {
     console.error("sugerir-mensaje:", (e as Error).message); // sin datos personales

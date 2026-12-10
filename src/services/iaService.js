@@ -16,6 +16,8 @@ const USE_LLM = import.meta.env.VITE_USE_LLM === "true";
  *   busqueda: "vectorial" | "reglas" | null,
  *   casos: Array<{codigo, sector, causa, accion, resultado, renovo, relato, similitud, distancia}>,
  *   casosCitados: string[],
+ *   opinionAccion?: {veredicto: "confirmar"|"ajustar"|"sin_evidencia", motivo, accionAlterna: string|null, pasos: string[]} | null,
+ *   recomendacionesGenerales?: string[],
  *   motivo: string | null
  * }>}
  */
@@ -71,6 +73,8 @@ export async function consultarAsistenteIA(cliente, evaluacion, destinatario = "
       busqueda: data.busqueda,
       casos: data.casos ?? [],
       casosCitados: data.casosCitados ?? [],
+      opinionAccion: data.opinionAccion ?? null,
+      recomendacionesGenerales: data.recomendacionesGenerales ?? [],
       motivo: null,
     };
   } catch (err) {

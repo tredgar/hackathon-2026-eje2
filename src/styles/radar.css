@@ -763,7 +763,33 @@ h2 {
     transform: none;
 }
 
-/* Drawer / Panel lateral */
+/* Seguimiento cards */
+.card { background: var(--surf); border: 1px solid var(--line); border-radius: 12px; padding: 12px; box-shadow: var(--shadow-sm); }
+.ch { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.ch b { color: var(--text-h); }
+.cb { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; gap: 8px; }
+.empty { padding: 20px; text-align: center; color: var(--text); border: 1px dashed var(--line); border-radius: 10px; }
+
+/* Drawer internals */
+.db { padding: 16px 0; display: flex; flex-direction: column; gap: 16px; }
+.ms { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.m { background: var(--surf); border: 1px solid var(--line); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 4px; }
+.m-lbl { font-size: 11px; color: var(--text); display: flex; align-items: center; gap: 4px; }
+.m b { font-size: 18px; color: var(--text-h); }
+.m span { font-size: 11px; color: var(--text); }
+.pill { background: var(--accent-bg, rgba(170,59,255,.1)); color: var(--accent, #aa3bff); padding: 2px 8px; border-radius: 999px; font-size: 11px; }
+.ai-badge { background: var(--accent, #aa3bff); color: #fff; padding: 1px 6px; border-radius: 999px; font-size: 10px; margin-left: 6px; }
+.sec-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.qs { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.qs li { background: var(--surf); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 13px; }
+.qs li.ok { color: #16a34a; }
+.qf { display: flex; gap: 8px; margin-top: 8px; }
+.qf input { flex: 1; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text-h); }
+.qf button { padding: 8px 12px; border: none; border-radius: 8px; background: var(--accent, #aa3bff); color: #fff; cursor: pointer; }
+.btn-ghost { background: transparent; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; cursor: pointer; color: var(--text-h); }
+.btn-copy { background: var(--accent, #aa3bff); color: #fff; border: none; border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+.btn-mail { background: transparent; border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; color: var(--text-h); text-decoration: none; }
+.x { background: transparent; border: none; font-size: 18px; cursor: pointer; color: var(--text); }
 .scrim {
     position: fixed;
     inset: 0;
@@ -789,7 +815,7 @@ h2 {
     background: var(--bg);
     z-index: 40;
     overflow-y: auto;
-    padding: 24px 26px calc(32px + env(safe-area-inset-bottom, 0px));
+    padding: 0 26px calc(32px + env(safe-area-inset-bottom, 0px));
     transform: translateX(105%);
     transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1);
     box-shadow: -15px 0 50px rgba(0, 0, 0, 0.18);
@@ -800,16 +826,30 @@ h2 {
 }
 
 .drawer-top {
+    position: sticky;
+    top: 0;
+    background: var(--surf);
+    z-index: 10;
+    margin: 0 -26px 12px;
+    padding: 18px 26px 12px;
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 2px 8px rgba(20, 35, 28, 0.06);
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 16px;
+}
+
+.drawer-top h2 {
+    all: unset;
+    font: 800 18px/1.2 "Inter", sans-serif;
+    color: var(--ink);
+    letter-spacing: -0.02em;
 }
 
 .dh {
-    background: var(--surf);
+    background: var(--cc);
     border: 1px solid var(--line);
-    border-left: 6px solid var(--c);
+    border-left: 4px solid var(--c);
     border-radius: 14px;
     padding: 20px;
     display: flex;
@@ -835,9 +875,17 @@ h2 {
 
 .dh-score-row {
     display: flex;
-    align-items: baseline;
-    gap: 12px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
     margin-top: 10px;
+}
+
+.risk-label {
+    font: 700 10px/1 "Inter", sans-serif;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--c);
 }
 
 .dh .big {
@@ -1026,6 +1074,9 @@ h2 {
     min-height: 46px;
     background: var(--bg);
     color: var(--ink);
+    font: inherit;
+    width: 100%;
+    resize: vertical;
 }
 
 .msg-actions {
@@ -1171,7 +1222,7 @@ h2 {
     }
 
     .tabs button {
-        min-height: 46px;
+    min-height: 120px;
         padding: 0 12px;
     }
 
