@@ -1,0 +1,16 @@
+export const MOCK_CLIENTES = [
+  { id: 1, avatarIdx: 0, n: "Acero del Norte", days: 80, p0: 96, p: 91, n0: 8, nps: 6, vol: -4, ago: 2, estado: "pendiente", qs: [["Retrasos en entregas", 2], ["Cambio de ruta sin aviso", 9], ["Error en facturación", 15]] },
+  { id: 2, avatarIdx: 1, n: "Lácteos Sierra Azul", days: 25, p0: 94, p: 93, n0: 7, nps: 7, vol: -12, ago: 6, estado: "pendiente", qs: [["Unidad sin refrigeración adecuada", 6]] },
+  { id: 3, avatarIdx: 2, n: "Cervecería Valle", days: 300, p0: 98, p: 98, n0: 9, nps: 9, vol: 5, ago: 40, estado: null, qs: [] },
+  { id: 4, avatarIdx: 3, n: "Autopartes MX", days: 150, p0: 92, p: 88, n0: 7, nps: 5, vol: null, ago: 3, estado: "curso", qs: [["Problemas con puntualidad", 3], ["Daño en carga", 11]] },
+  { id: 5, avatarIdx: 4, n: "Textiles Anáhuac", days: 60, p0: 90, p: 89, n0: 6, nps: 6, vol: -25, ago: 12, estado: "pendiente", qs: [] },
+  { id: 6, avatarIdx: 5, n: "Química del Bajío", days: 170, p0: 95, p: 91, n0: 8, nps: 7, vol: 2, ago: 20, estado: null, qs: [["Documentación incompleta", 20]] },
+  { id: 7, avatarIdx: 6, n: "Retail Plus", days: 45, p0: 97, p: 90, n0: 9, nps: 6, vol: -18, ago: 2, estado: "curso", qs: [["Problemas con puntualidad", 2], ["Entregas fuera de ventana", 4], ["Reclamo sin seguimiento", 8], ["Cobro duplicado", 13]] },
+  { id: 8, avatarIdx: 7, n: "Electrodomésticos Sol", days: 200, p0: 96, p: 95, n0: 8, nps: 8, vol: -2, ago: 35, estado: null, qs: [] },
+  { id: 9, avatarIdx: 8, n: "Plásticos Tolteca", days: 120, p0: 93, p: 93, n0: 8, nps: 5, vol: null, ago: 18, estado: null, qs: [["Trato del operador", 10]] },
+  { id: 10, avatarIdx: 9, n: "Constructora Maya", days: 85, p0: 91, p: 85, n0: 6, nps: 4, vol: -22, ago: 4, estado: "pendiente", qs: [["Problemas con puntualidad", 5], ["Trato del operador", 10]] },
+  { id: 11, avatarIdx: 10, n: "Logística Pacífico", days: 18, p0: 95, p: 92, n0: 8, nps: 7, vol: -9, ago: 1, estado: "pendiente", qs: [["Cambio de tarifa no comunicado", 1]] },
+  { id: 12, avatarIdx: 11, n: "Alimentos del Centro", days: 130, p0: 89, p: 86, n0: 8, nps: 5, vol: -15, ago: 7, estado: "hecha", qs: [["Problemas con puntualidad", 7], ["Entregas incompletas", 12]] },
+  { id: 13, avatarIdx: 12, n: "Mineral del Golfo", days: 100, p0: 97, p: 93, n0: 9, nps: 8, vol: 3, ago: 28, estado: null, qs: [["Retraso en cita de descarga", 9]] },
+  { id: 14, avatarIdx: 13, n: "Farmacéutica Andina", days: 95, p0: 98, p: 96, n0: 9, nps: 8, vol: -5, ago: 14, estado: null, qs: [["Temperatura fuera de rango", 14]] },
+];
