@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Eje 2- Clientes en riesgo
 
 ## **Problema**
@@ -9,8 +8,10 @@
 
 ## **Funcionamiento**
 El sistema muestra la información precargada sin posibilidad de agregar nuevos clientes, en ella se muestra varias secciones como:
+
  **Resumen General** Encontraras la información de los clientes, contratos a vencer y las alertas prioritarias
 Para revisar el detalle del cliente basta con dar click sobre su tarjeta para mostrar la tarjeta de su información.
+
     - En ella encontraremos el detalle del cliente con una descripcion propia
     - Las metricas evaluadas con color diferente si se trata de un caso critico.
     - 
