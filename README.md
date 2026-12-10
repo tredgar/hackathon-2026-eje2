@@ -41,6 +41,7 @@ Que el sistema detecte señales de riesgo antes de que el cliente se valla, toma
 - **La puntualidad**  porcentaje de entregas a tiempo.
 - **Quejas abiertas** cantidad y motivo.
 - **Satisfacción (NPS)** cambios en la calificacion que da el cliente.
+Esto permitiría actuar a tiempo, priorizando a los clientes en mayor riesgo.
 
 ## **Limitaciones**
 1.-El tiempo limite para la entrega lo cual se limita a solo unas funciones
