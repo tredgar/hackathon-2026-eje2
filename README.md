@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Eje 2- Clientes en riesgo
 
 ## **Problema**
@@ -25,3 +26,4 @@ El sistema determine o muestre una solución temprana mediante señalesantes de 
 
 ## **Bitácora de IA**
 Ver Bitacora aqui
+
