@@ -17,7 +17,6 @@ Que el sistema detecte señales de riesgo antes de que el cliente se valla, toma
 - **La puntualidad**  porcentaje de entregas a tiempo.
 - **Quejas abiertas** cantidad y motivo.
 - **Satisfacción (NPS)** cambios en la calificacion que da el cliente.
-- **Volumen** Volumen de operación ya sea aumento o disminución de viajes o pedidos.
 
 ## **Limitaciones**
 1.-El tiempo limite para la entrega lo cual se limita a solo unas funciones
