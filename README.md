@@ -55,7 +55,7 @@ Esto permitiría actuar a tiempo, priorizando a los clientes en mayor riesgo, me
 1.-El tiempo limite para la entrega lo cual se limita a solo unas funciones
 2.-Horarios de compañeros la disnpnibilidad de cada integrante dificulta la coordinación.
 3.-Los pocos datos son ficticios nos permite mostrar el funcionamiento pero no se valida con claridad la precisión.
-4.-Se realiza con una IA limitada gratuita ya que tiene restricciones de uso y capacidad que puede limitar las prubas o funcionamiento correctamente
+4.-Se realiza con una IA limitada gratuita ya que tiene restricciones de uso y capacidad que puede limitar las prubas o funcionamiento correctamente (El limite para la version usada es de 200 millones de tokens gratuitos).
 
 ## **Bitácora de IA**
 [Ver Bitacora](BITACORA.md)
