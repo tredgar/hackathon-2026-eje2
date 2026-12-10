@@ -6,6 +6,12 @@
 ## **Reto**
 >Diseñar una solución (con IA si ayuda) que detecte señales tempranas y siguiera acciones preventivas.
 
+## **Para quien**
+Els sitema esta dirigiado a una empresa de logistica y transporte en este caso TRAXIÓN, principalmente para los 
+ - **Ejecutivos de cuenta**, ya que son los encargados de la relación con uno o varios clientes 
+ - **Atención a clientes**
+ - **Operaciones** encargados de vigilar el correcto trabajo de entregas.
+
 ## **Funcionamiento**
 El sistema muestra la información precargada sin posibilidad de agregar nuevos clientes, en ella se muestra varias secciones como:
 
@@ -31,7 +37,7 @@ Aqui se visualiza el proceso que llevan los tareas y estas se dividen por
     - Pendientes
     - En curso
     - Hechas
-Podemos arrastrar iniciar desde el Boton de iniciar o arrastrando la tarea a la seccion correspondiente
+Podemos arrastrar iniciar desde el Boton de iniciar o arrastrando la tarea a la seccion correspondiente.
 
 ## **Prueba Demo**
 
@@ -41,7 +47,7 @@ Que el sistema detecte señales de riesgo antes de que el cliente se valla, toma
 - **La puntualidad**  porcentaje de entregas a tiempo.
 - **Quejas abiertas** cantidad y motivo.
 - **Satisfacción (NPS)** cambios en la calificacion que da el cliente.
-Esto permitiría actuar a tiempo, priorizando a los clientes en mayor riesgo.
+Esto permitiría actuar a tiempo, priorizando a los clientes en mayor riesgo, mejorar el servicio  y reducir la perdida de clientes.
 
 ## **Limitaciones**
 1.-El tiempo limite para la entrega lo cual se limita a solo unas funciones
