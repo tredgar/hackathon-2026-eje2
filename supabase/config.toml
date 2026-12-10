@@ -1,0 +1,10 @@
+# Configuración mínima para la CLI de Supabase.
+project_id = "hackathon-2026-eje2"
+
+# La app todavía no tiene login y usa la llave pública nueva (sb_publishable_), que no es un JWT.
+# Por eso las funciones no exigen JWT; los permisos los sigue aplicando RLS dentro de la base.
+[functions.sugerir-mensaje]
+verify_jwt = false
+
+[functions.buscar-casos]
+verify_jwt = false

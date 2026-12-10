@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Navbar from "./components/Navbar";
 import ClientDrawer from "./components/ClientDrawer";
+import BuscadorCasos from "./components/BuscadorCasos";
 import ResumenView from "./pages/ResumenView";
 import ClientesView from "./pages/ClientesView";
 import SeguimientoView from "./pages/SeguimientoView";
@@ -102,6 +103,13 @@ export default function App() {
                 onAbrirCliente={setClienteActivoId}
                 onAplicarKpi={handleAplicarKpi}
               />
+            )}
+
+            {vista === "resumen" && (
+              <>
+                <h2>Casos anteriores</h2>
+                <BuscadorCasos />
+              </>
             )}
 
             {vista === "clientes" && (

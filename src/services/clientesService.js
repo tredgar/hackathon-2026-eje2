@@ -2,7 +2,7 @@ import { MOCK_CLIENTES } from "../data/mockClientes";
 import { supabase, isSupabaseConfigured } from "./supabaseClient";
 
 
-const USE_SUPABASE = false;
+const USE_SUPABASE = import.meta.env.VITE_USE_SUPABASE === "true";
 
 function mapearClienteDesdeSupabase(row) {
   return {

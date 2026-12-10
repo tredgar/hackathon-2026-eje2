@@ -2,15 +2,22 @@ import { useEffect, useState } from "react";
 import ClientAvatar from "./ClientAvatar";
 import { ICO } from "./Icons";
 import { CLASES_RIESGO, NIVELES, haceDias, generarFraseResumen } from "../utils/riskEngine";
-import { redactarMensajeIA } from "../services/iaService";
+import { consultarAsistenteIA } from "../services/iaService";
+import AsistenteIA, { OpinionAccionIA } from "./AsistenteIA";
 
 export default function ClientDrawer({ cliente, onCerrar, onAgregarQueja, onCambiarEstado }) {
   const [mensaje, setMensaje] = useState("");
+  const [ia, setIa] = useState(null);
   const [generando, setGenerando] = useState(false);
   const [copiado, setCopiado] = useState(false);
   const [nuevaQueja, setNuevaQueja] = useState("");
   const [guardandoQueja, setGuardandoQueja] = useState(false);
 
+  const clienteId = cliente?.id;
+
+  // Una sola consulta al abrir cada cliente: trae casos parecidos (base vectorial) y el mensaje.
+  // Depende solo del id para no volver a llamar a la IA en cada cambio de estado o queja
+  // (onCerrar es una función nueva en cada render de App).
   useEffect(() => {
     if (!cliente) return;
     let cancelado = false;
@@ -18,24 +25,30 @@ export default function ClientDrawer({ cliente, onCerrar, onAgregarQueja, onCamb
     setGenerando(true);
     setCopiado(false);
     setNuevaQueja("");
+    setIa(null);
 
-    redactarMensajeIA(cliente, cliente.eval).then((texto) => {
+    consultarAsistenteIA(cliente, cliente.eval).then((res) => {
       if (!cancelado) {
-        setMensaje(texto);
+        setIa(res);
+        setMensaje(res.mensaje);
         setGenerando(false);
       }
     });
 
+    return () => {
+      cancelado = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [clienteId]);
+
+  useEffect(() => {
+    if (!clienteId) return;
     const handleKey = (e) => {
       if (e.key === "Escape") onCerrar();
     };
     window.addEventListener("keydown", handleKey);
-
-    return () => {
-      cancelado = true;
-      window.removeEventListener("keydown", handleKey);
-    };
-  }, [cliente, onCerrar]);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, [clienteId, onCerrar]);
 
   if (!cliente) return null;
 
@@ -44,8 +57,9 @@ export default function ClientDrawer({ cliente, onCerrar, onAgregarQueja, onCamb
   const regenerar = async () => {
     setGenerando(true);
     setCopiado(false);
-    const texto = await redactarMensajeIA(cliente, r);
-    setMensaje(texto);
+    const res = await consultarAsistenteIA(cliente, r);
+    setIa(res);
+    setMensaje(res.mensaje);
     setGenerando(false);
   };
 
@@ -149,6 +163,7 @@ export default function ClientDrawer({ cliente, onCerrar, onAgregarQueja, onCamb
                 <dt>{ICO.clock} ¿Cuándo?</dt>
                 <dd>En {r.dias} días</dd>
               </dl>
+              {r.lvl > 0 && <OpinionAccionIA resultado={ia} cargando={generando} />}
               {r.lvl > 0 && (
                 <>
                   <dl style={{ margin: "12px 0 0" }}>
@@ -174,6 +189,8 @@ export default function ClientDrawer({ cliente, onCerrar, onAgregarQueja, onCamb
               )}
             </div>
           </div>
+
+          <AsistenteIA resultado={ia} cargando={generando} evaluacion={r} />
 
           <section>
             <div className="sec-head">
