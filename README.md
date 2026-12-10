@@ -41,6 +41,8 @@ Podemos arrastrar iniciar desde el Boton de iniciar o arrastrando la tarea a la 
 
 ## **Prueba Demo**
 
+1.Ingresar a la plataforma mediante el siguiente enlace: 
+
 ## **Impacto esperado**
 Que el sistema detecte señales de riesgo antes de que el cliente se valla, tomando en cuenta las metricas como 
 - **Dias de contrato** tiempo restante para la renovación, para priorizar las cuentas próximas a vencer.
