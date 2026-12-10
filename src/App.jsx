@@ -1,122 +1,83 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+// Vista PROVISIONAL: cartera de clientes + ficha en panel lateral + buscador de casos.
+// El equipo puede reemplazarla por las vistas Resumen / Clientes / Seguimiento.
+import { useCallback, useEffect, useMemo, useState } from "react";
+import Navbar from "./components/Navbar";
+import ClientAvatar from "./components/ClientAvatar";
+import ClienteDetalle from "./components/ClienteDetalle";
+import BuscadorCasos from "./components/BuscadorCasos";
+import { obtenerClientes, registrarQueja, actualizarEstadoSeguimiento } from "./services/clientesService";
+import { evaluarRiesgo, generarFraseResumen, CLASES_RIESGO, NIVELES } from "./utils/riskEngine";
 
-function App() {
-  const [count, setCount] = useState(0)
+export default function App() {
+  const [vista, setVista] = useState("clientes");
+  const [clientes, setClientes] = useState([]);
+  const [seleccionId, setSeleccionId] = useState(null);
+
+  useEffect(() => {
+    obtenerClientes().then(setClientes);
+  }, []);
+
+  const evaluados = useMemo(
+    () => clientes.map((c) => ({ c, r: evaluarRiesgo(c) })).sort((a, b) => b.r.tot - a.r.tot),
+    [clientes]
+  );
+  const seleccionado = evaluados.find((x) => x.c.id === seleccionId) ?? null;
+
+  const cerrar = useCallback(() => setSeleccionId(null), []);
+
+  // Cambia el cliente en pantalla al instante y lo guarda (Supabase o local) en segundo plano.
+  const actualizarCliente = (id, cambio) =>
+    setClientes((lista) => lista.map((c) => (c.id === id ? { ...c, ...cambio(c) } : c)));
+
+  async function alRegistrarQueja(id, texto) {
+    actualizarCliente(id, (c) => ({ qs: [[texto, 0], ...c.qs], ago: 0 }));
+    try {
+      await registrarQueja(id, texto);
+    } catch (e) {
+      console.error("No se pudo guardar la queja:", e);
+    }
+  }
+
+  async function alCambiarEstado(id, estado) {
+    actualizarCliente(id, () => ({ estado }));
+    try {
+      await actualizarEstadoSeguimiento(id, estado);
+    } catch (e) {
+      console.error("No se pudo guardar el estado:", e);
+    }
+  }
 
   return (
     <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
+      <Navbar vista={vista} onCambiarVista={setVista} />
+      <main>
+        <h1>Clientes en riesgo</h1>
+        <p className="note">Toca un cliente para ver su ficha, el plan de acción y el mensaje sugerido por la IA.</p>
+        <div className="list" style={{ marginTop: 16 }}>
+          {evaluados.map(({ c, r }) => (
+            <button key={c.id} type="button" className="row" onClick={() => setSeleccionId(c.id)}>
+              <ClientAvatar avatarIdx={c.avatarIdx} nombre={c.n} />
+              <span className="tx">
+                <span className="tt">
+                  {c.n} <span className={`tag ${CLASES_RIESGO[r.lvl]}`}>{NIVELES[r.lvl]}</span>
+                </span>
+                <p>{generarFraseResumen(c, r)}</p>
+              </span>
+              <span className={`score ${CLASES_RIESGO[r.lvl]}`}>{r.tot}</span>
+            </button>
+          ))}
         </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
 
-      <div className="ticks"></div>
+        <h1 style={{ marginTop: 40 }}>Casos anteriores</h1>
+        <BuscadorCasos />
+      </main>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
+      <ClienteDetalle
+        item={seleccionado}
+        onCerrar={cerrar}
+        onRegistrarQueja={alRegistrarQueja}
+        onCambiarEstado={alCambiarEstado}
+      />
     </>
-  )
+  );
 }
-
-export default App
