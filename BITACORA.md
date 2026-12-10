@@ -14,7 +14,7 @@ Prompt: "Soy ejecutiva de cuenta en Traxión. Diseña una interfaz web de retenc
 
 **Qué devolvió**: Una interfaz en modo oscuro con 4 tarjetas KPI, lista de clientes con barra de progreso lineal para el puntaje, tablero Kanban operable solo con botones y un panel lateral con 3 métricas (puntualidad, NPS y contrato), sin iconografía ni logotipos.
 
-**Qué corregimos**: Cambiamos a tema claro de alto contraste manteniendo la barra superior oscura de Traxión, incorporamos iconos vectoriales y avatares ilustrados por industria, agregamos el selector de ordenamiento y limpieza rápida de filtros en Clientes, habilitamos Drag & Drop en el Kanban y sumamos la métrica de volumen, botón de copiado rápido y captura de quejas en vivo dentro del panel lateral.
+**Qué corregimos**: Cambiamos a tema claro de alto contraste manteniendo la barra superior oscura de Traxión, incorporamos iconos vectoriales y avatares ilustrados por industria, agregamos el selector de ordenamiento y limpieza rápida de filtros en Clientes, habilitamos Drag & Drop en el Kanban, botón de copiado rápido y captura de quejas en vivo dentro del panel lateral.
 
 **Qué rechazamos**: La IA proponía una pantalla saturada tipo "torre de control" oscura con gráficas de dispersión de burbujas y alertas flotantes en tiempo real. Lo rechazamos porque abruma al ejecutivo de cuenta; en su lugar, priorizamos tarjetas limpias con jerarquía visual clara, badges de riesgo escaneables y un panel lateral enfocado en una sola acción concreta por cliente.
 
