@@ -14,6 +14,7 @@ const alertas = [
 function App() {
  
     return (
+      
       <>
         <ListaAlertas alertas={alertas} />
       </>

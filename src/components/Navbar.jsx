@@ -6,6 +6,7 @@ const TABS = [
   { id: "seguimiento", label: "Seguimiento", icon: ICO.kanban },
 ];
 
+
 export default function Navbar({ vista, onCambiarVista, logoSrc = "" }) {
   return (
     <header className="top">
