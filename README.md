@@ -23,7 +23,6 @@ Para revisar el detalle del cliente basta con dar click sobre su tarjeta para mo
     - En ella encontraremos el detalle del cliente con una descripcion propia
     - Las métricas evaluadas con color diferente si se trata de un caso critico.
     - Ademas de dar una sugerencia de que hacer, quien y cuando la deberia hacer, finalmente el estado de la acción que puede ser "Pendiente, en curso o Hecha"
-    -Muestra un mensaje sugerido al cliente 
     -Finalmente en la ultima sección muestra las quejas o incidencias que ha tenido ese cliente, indicando el numero de incidencias en la parte superior.
 
 **Clientes**
